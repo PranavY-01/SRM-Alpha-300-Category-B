@@ -4,7 +4,7 @@
 ----------------------------------------------------------------------------------------------
 */ 
 
--- Section 22, 23 and 24 are not included.
+-- Section 22 and 23 are not included.
 
 -- A. Adding Data
 
