@@ -1,0 +1,50 @@
+# Python bytecode and caches
+__pycache__/
+*.py[cod]
+*$py.class
+.Python
+
+# Virtual environments
+venv/
+env/
+.venv/
+.env/
+.env
+
+# Environment variables and secrets (keep example templates)
+.env.*
+!.env.example
+!.env.*.example
+
+# Python packaging and build output
+build/
+dist/
+*.egg-info/
+pip-wheel-metadata/
+
+# Test, type-checker, and linter caches
+.pytest_cache/
+.coverage
+.coverage.*
+htmlcov/
+.mypy_cache/
+.pytype/
+.ruff_cache/
+.tox/
+noxfile.py.tmp
+
+# Local editor and operating system files
+.idea/
+.vscode/*
+!.vscode/extensions.json
+!.vscode/launch.json
+!.vscode/tasks.json
+.DS_Store
+Thumbs.db
+Desktop.ini
+
+# Logs and temporary files
+*.log
+*.tmp
+*.swp
+*.swo
