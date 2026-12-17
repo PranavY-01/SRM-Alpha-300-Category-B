@@ -4,6 +4,11 @@ from fastapi import FastAPI, Response, status, HTTPException
 from fastapi.params import Body
 from pydantic import BaseModel
 
+import psycopg2
+from psycopg2.extras import RealDictCursor
+
+import time
+
 app = FastAPI()
 
 class Post(BaseModel):
@@ -11,6 +16,19 @@ class Post(BaseModel):
     content: str
     published: bool = True
     rating: Optional[int] = None
+
+while True:
+    try:
+        conn = psycopg2.connect(host='localhost', database='fastAPI', user='postgres', password='postgres', cursor_factory=psycopg2.extras.RealDictCursor)
+        cursor = conn.cursor()
+    except Exception as err:
+        print("Database connection failed")
+        print("Error: ", err)
+        time.sleep(5)  # Wait for 5 seconds before trying again
+    else:
+        print("Database connection was successful")
+        break
+
 
 myPost = [
     {"title": "title1", "content": "content1", "published": True, "rating": 5, "id": 1},
@@ -79,4 +97,3 @@ def update_post(id: int, updated_post: Post):
     myPost[post_index] = updated_post_dict
     return { "data": updated_post_dict }
 
-# End of Hour 2 + initializing the database
