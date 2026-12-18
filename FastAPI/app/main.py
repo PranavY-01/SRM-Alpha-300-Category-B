@@ -58,7 +58,7 @@ def get_post(db: Session = Depends(get_db)):
     posts = db.query(models.Post).all()
     return posts 
 
-@app.post("/post", status_code=status.HTTP_201_CREATED)
+@app.post("/post", status_code=status.HTTP_201_CREATED, response_model=schemas.PostResponse)
 def create_post(new_post: schemas.CreatePost, db: Session = Depends(get_db)): 
     # cursor.execute("""INSERT INTO post (title, contents, is_published) VALUES (%s, %s, %s) RETURNING * """,
     #                (new_post.title, new_post.contents, new_post.is_published))
