@@ -13,9 +13,9 @@ app = FastAPI()
 
 class Post(BaseModel):
     title: str
-    content: str
-    published: bool = True
-    rating: Optional[int] = None
+    contents: str
+    is_published: bool = True
+
 
 while True:
     try:
@@ -31,8 +31,7 @@ while True:
 
 
 myPost = [
-    {"title": "title1", "content": "content1", "published": True, "rating": 5, "id": 1},
-    {"title": "title2", "content": "content2", "published": True, "rating": 4, "id": 2}
+    {}
     ]
 
 def findPost(id):
@@ -51,49 +50,62 @@ def read_root():
 
 @app.get("/post")
 def get_post():
-    return { "data": myPost }
+    cursor.execute("""SELECT * FROM post""")
+    post = cursor.fetchall()
+    print(post)
+    return { "data": post }
 
 @app.post("/post", status_code=status.HTTP_201_CREATED)
 def create_post(new_post: Post): 
-    
-    post_dict = new_post.model_dump()
-    post_dict ['id'] = randrange(0, 100000)
-    myPost.append(post_dict)
-    return { "data": post_dict }
+    cursor.execute("""INSERT INTO post (title, contents, is_published) VALUES (%s, %s, %s) RETURNING * """,
+                   (new_post.title, new_post.contents, new_post.is_published))
+    post_created = cursor.fetchone()
+    conn.commit()
+    return { "data": post_created }
 
 @app.get("/post/id/{id}")
 def retrieve_post(id: int):
-    post = findPost(int(id))
-    if not post:
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, 
-                            detail=f"post with id: {id} was not found")
-        # response.status_code = status.HTTP_404_NOT_FOUND
-        # return { "message": f"post with id: {id} was not found" }
-    return { "post_detail": post }
+    cursor.execute("SELECT * FROM post WHERE id = %s", (id,))
+    post = cursor.fetchone()
+
+    if post is None:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail=f"post with id: {id} was not found"
+        )
+
+    return {"post_detail": post}
 
 @app.get("/post/latest")
 def get_latest_post():
-    post = myPost[len(myPost) - 1]
+    cursor.execute("SELECT * FROM post ORDER BY id DESC LIMIT 1")
+    post = cursor.fetchone()
     return { "latest_post": post }
 
 @app.delete("/post/id/{id}", status_code=status.HTTP_204_NO_CONTENT)
 def delete_post(id: int):
-    post = findIndexPost(id)
-    if post == None:
+    cursor.execute("DELETE FROM post WHERE id = %s RETURNING *", (id,))
+    deleted_post = cursor.fetchone()
+    if deleted_post is None:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, 
                             detail=f"post with id: {id} was not found")
-    myPost.pop(post)
-    return {'message': f'post with id: {id} was deleted'}
+    
+    conn.commit()
+
 
 @app.put("/post/id/{id}")
 def update_post(id: int, updated_post: Post):
-    post_index = findIndexPost(id)
-    if post_index == None:
+    cursor.execute("SELECT * FROM post WHERE id = %s", (id,))
+    call_post = cursor.fetchone()
+    if call_post is None:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, 
                             detail=f"post with id: {id} was not found")
     
     updated_post_dict = updated_post.model_dump()
     updated_post_dict['id'] = id
-    myPost[post_index] = updated_post_dict
+    updated_post_dict['is_published'] = updated_post.is_published
+    cursor.execute("UPDATE post SET title = %s, contents = %s, is_published = %s WHERE id = %s", (updated_post_dict['title'], updated_post_dict['contents'], updated_post_dict['is_published'], id))
+    conn.commit()
+    # myPost[post_index] = updated_post_dict 
     return { "data": updated_post_dict }
 
