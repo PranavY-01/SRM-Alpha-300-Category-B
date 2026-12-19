@@ -1,4 +1,4 @@
-from typing import Optional
+from typing import Optional, List
 from random import randrange
 from fastapi import FastAPI, Response, status, HTTPException, Depends
 from fastapi.params import Body
@@ -51,7 +51,7 @@ def findIndexPost(id):
 def read_root():
     return { "message": "Hello World!" }
 
-@app.get("/post")
+@app.get("/post", response_model=list[schemas.PostResponse])
 def get_post(db: Session = Depends(get_db)):
     # cursor.execute("""SELECT * FROM post""")
     # post = cursor.fetchall()
@@ -70,7 +70,7 @@ def create_post(new_post: schemas.CreatePost, db: Session = Depends(get_db)):
     db.refresh(post)
     return post 
 
-@app.get("/post/id/{id}")
+@app.get("/post/id/{id}", response_model=schemas.PostResponse)
 def retrieve_post(id: int, db: Session = Depends(get_db)):
     # cursor.execute("SELECT * FROM post WHERE id = %s", (id,))
     # call_post = cursor.fetchone()
@@ -89,7 +89,7 @@ def retrieve_post(id: int, db: Session = Depends(get_db)):
 
     return post
 
-@app.get("/post/latest")
+@app.get("/post/latest", response_model=schemas.PostResponse)
 def get_latest_post():
     cursor.execute("SELECT * FROM post ORDER BY id DESC LIMIT 1")
     post = cursor.fetchone()
@@ -107,7 +107,7 @@ def delete_post(id: int, db: Session = Depends(get_db)):
     db.commit()
     return post
 
-@app.get("/post/latest")
+@app.get("/post/latest", response_model=schemas.PostResponse)
 def get_latest_post():
     cursor.execute("SELECT * FROM post ORDER BY id DESC LIMIT 1")
     post = cursor.fetchone()
@@ -115,7 +115,8 @@ def get_latest_post():
 
 
 
-@app.put("/post/id/{id}")
+
+@app.put("/post/id/{id}", response_model=schemas.PostResponse)
 def update_post(id: int, updated_post: schemas.UpdatePost, db: Session = Depends(get_db)):
     
     # cursor.execute("SELECT * FROM post WHERE id = %s", (id,))
@@ -145,3 +146,12 @@ def update_post(id: int, updated_post: schemas.UpdatePost, db: Session = Depends
 def test_post(db: Session = Depends(get_db)):
     post = db.query(models.Post).all()
     return { "data": post }
+
+# --------------------------------------------------
+@app.post("/user", status_code=status.HTTP_201_CREATED, response_model=schemas.UserOut)
+def create_user(user: schemas.UserCreate, db: Session = Depends(get_db)):
+    new_user = models.User(**user.model_dump())
+    db.add(new_user)
+    db.commit()
+    db.refresh(new_user)
+    return new_user
