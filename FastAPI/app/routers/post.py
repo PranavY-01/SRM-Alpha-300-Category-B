@@ -5,16 +5,18 @@ from fastapi import FastAPI, Response, status, HTTPException, Depends, APIRouter
 from sqlalchemy.orm import Session
 from ..database import get_db
 
-router = APIRouter()
+router = APIRouter(
+    prefix="/post"
+)
 
-@router.get("/post", response_model=List[schemas.PostResponse]) 
+@router.get("/", response_model=List[schemas.PostResponse]) 
 def get_post(db:Session = Depends(get_db)):
     # cursor.execute("""SELECT * FROM post""")
     # post = cursor.fetchall()
     posts = db.query(models.Post).all()
     return posts 
 
-@router.post("/post", status_code=status.HTTP_201_CREATED, response_model=schemas.PostResponse)
+@router.post("/", status_code=status.HTTP_201_CREATED, response_model=schemas.PostResponse)
 def create_post(new_post: schemas.CreatePost, db: Session = Depends(get_db)): 
     # cursor.execute("""INSERT INTO post (title, contents, is_published) VALUES (%s, %s, %s) RETURNING * """,
     #                (new_post.title, new_post.contents, new_post.is_published))
@@ -26,7 +28,7 @@ def create_post(new_post: schemas.CreatePost, db: Session = Depends(get_db)):
     db.refresh(post)
     return post 
 
-@router.get("/post/id/{id}", response_model=schemas.PostResponse)
+@router.get("/id/{id}", response_model=schemas.PostResponse)
 def retrieve_post(id: int, db: Session = Depends(get_db)):
     # cursor.execute("SELECT * FROM post WHERE id = %s", (id,))
     # call_post = cursor.fetchone()
@@ -45,7 +47,7 @@ def retrieve_post(id: int, db: Session = Depends(get_db)):
 
     return post
 
-@router.get("/post/latest", response_model=schemas.PostResponse)
+@router.get("/latest", response_model=schemas.PostResponse)
 def get_latest_post(id: int, db: Session = Depends(get_db)):
     # cursor.execute("SELECT * FROM post ORDER BY id DESC LIMIT 1")
     # post = cursor.fetchone()
@@ -58,7 +60,7 @@ def get_latest_post(id: int, db: Session = Depends(get_db)):
         )
     return post
 
-@router.delete("/post/id/{id}", status_code=status.HTTP_204_NO_CONTENT)
+@router.delete("/id/{id}", status_code=status.HTTP_204_NO_CONTENT)
 def delete_post(id: int, db: Session = Depends(get_db)):
     post = db.query(models.Post).filter(models.Post.id == id).first()
     if not post:
@@ -70,7 +72,7 @@ def delete_post(id: int, db: Session = Depends(get_db)):
     db.commit()
     return post
 
-@router.put("/post/id/{id}", response_model=schemas.PostResponse)
+@router.put("/id/{id}", response_model=schemas.PostResponse)
 def update_post(id: int, updated_post: schemas.UpdatePost, db: Session = Depends(get_db)):
     # cursor.execute("SELECT * FROM post WHERE id = %s", (id,))
     # call_post = cursor.fetchone()
